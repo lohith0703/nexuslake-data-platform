@@ -1,5 +1,8 @@
 # NexusLake
 
+**[Launch Live Demo](https://nexuslake-data-platform.streamlit.app/)**
+
+
 ### Enterprise Cloud Lakehouse & Analytics Platform
 
 NexusLake is an end-to-end data engineering platform integrating multi-source ingestion, incremental lakehouse processing, cloud data warehousing, dimensional modeling, workflow orchestration, and interactive business analytics.
@@ -320,3 +323,44 @@ Master of Engineering in Computer Science
 University of Cincinnati
 
 GitHub: https://github.com/lohith0703
+
+## Application Screenshots
+
+The public demo uses synthetic warehouse snapshots. Custom uploads are processed within the user session.
+
+### Executive Overview
+
+Business KPIs and warehouse analytics.
+
+![Executive Overview](docs/screenshots/executive-overview.png)
+
+### Sales Analytics
+
+Interactive transaction and sales analysis.
+
+![Sales Analytics](docs/screenshots/sales-analytics.png)
+
+### Customer Intelligence
+
+Rule-based customer segmentation.
+
+![Customer Intelligence](docs/screenshots/customer-intelligence.png)
+
+### Data Quality Inspector
+
+Validation metrics and quarantine analysis.
+
+![Data Quality Inspector](docs/screenshots/data-quality.png)
+
+### Pipeline Monitor
+
+Historical Airflow execution metrics.
+
+![Pipeline Monitor](docs/screenshots/pipeline-monitor.png)
+
+### Custom Data Workspace
+
+Session-based dataset validation and analytics.
+
+![Custom Data Workspace](docs/screenshots/custom-dataset.png)
+
