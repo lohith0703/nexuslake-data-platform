@@ -1,0 +1,15 @@
+services:
+  seaweedfs:
+    image: chrislusf/seaweedfs@sha256:01e431db4f26c46be5c9a038e52931e7a067066b4d1fa3cbf08f720481f8466d
+    container_name: nexuslake-seaweedfs
+    command: server -dir=/data -s3 -ip=seaweedfs -ip.bind=0.0.0.0
+    ports:
+      - "127.0.0.1:9100:8333"
+      - "127.0.0.1:8888:8888"
+      - "127.0.0.1:9333:9333"
+    volumes:
+      - nexuslake_seaweedfs_data:/data
+    restart: unless-stopped
+
+volumes:
+  nexuslake_seaweedfs_data:

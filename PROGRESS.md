@@ -16,3 +16,20 @@
 - Incremental ingestion and replay protection.
 - PySpark data quality transformations.
 - Apache Iceberg integration.
+
+## Day 1 - Object storage milestone
+
+- Replaced unavailable MinIO images with SeaweedFS.
+- Pinned Docker image using its SHA256 digest.
+- Verified S3 connectivity and bucket creation.
+- Verified object write, read and deletion.
+- Implemented reusable Boto3 storage client.
+- Uploaded Bronze datasets into object storage.
+- Verified record counts and SHA256 file integrity.
+- Published batch manifest after dataset verification.
+
+Next milestone:
+- Apache Iceberg configuration.
+- PySpark Silver transformations.
+- Data quality and quarantine framework.
+- Incremental processing and replay protection.
