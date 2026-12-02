@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Generated datasets
+data/**
+!data/.gitkeep
+
+# Spark
+spark-warehouse/
+metastore_db/
+derby.log
+*.crc
+
+# Airflow
+airflow.db
+airflow-webserver.pid
+logs/
+
+# dbt
+target/
+dbt_packages/
+profiles.yml
+
+# Frontend
+node_modules/
+dist/
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+
+# Test artifacts
+.coverage
+htmlcov/
