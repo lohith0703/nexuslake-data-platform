@@ -148,3 +148,31 @@ Current limitations:
 - Invalid incremental batches fail validation.
 
 Next: Snowflake, dbt and dimensional modeling.
+
+## Phase 16: Snowflake Warehouse Integration
+
+- Established RSA key-pair authentication with Snowflake.
+- Configured a dedicated warehouse, database, schemas and role.
+- Implemented bulk loading from Apache Iceberg to Snowflake.
+- Added temporary staging tables and transactional publication.
+- Verified record counts, primary key uniqueness and referential integrity.
+- Reconciled financial totals between Iceberg and Snowflake.
+
+### Verified Results
+
+| Metric | Result |
+|---|---:|
+| Customers | 10,000 |
+| Products | 1,000 |
+| Orders | 100,600 |
+| Total records loaded | 111,600 |
+| Initial load duration | 29.92 seconds |
+| Average loading throughput | 3,730 records/sec |
+| Total synthetic order value | $225,299,499.72 |
+| Financial discrepancy | $0.00 |
+| Duplicate primary keys | 0 |
+| Invalid foreign keys | 0 |
+
+The warehouse loader currently supports full-refresh publication
+for a single workspace. Performance results are from one local-to-cloud
+execution and are not distributed-scale benchmarks.
