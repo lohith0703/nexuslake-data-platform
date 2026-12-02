@@ -1,5 +1,25 @@
 # NexusLake
 
+## Live Application
+
+[![Launch NexusLake](https://img.shields.io/badge/Live_Demo-Launch_NexusLake-0EA5E9?style=for-the-badge)](https://nexuslake-data-platform.streamlit.app/)
+
+**Public URL:** [https://nexuslake-data-platform.streamlit.app/](https://nexuslake-data-platform.streamlit.app/)
+
+Explore the platform directly in your browser without
+installing any software.
+
+- Interactive analytics and business intelligence
+- Customer segmentation and sales analysis
+- Data quality inspection and quarantine exploration
+- Historical Airflow pipeline monitoring
+- Custom CSV and JSON dataset processing
+- Downloadable analytics and validation reports
+
+The public application uses synthetic warehouse snapshots.
+Custom datasets are processed within individual sessions.
+
+
 **[Launch Live Demo](https://nexuslake-data-platform.streamlit.app/)**
 
 
