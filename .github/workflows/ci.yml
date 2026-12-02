@@ -34,7 +34,7 @@ jobs:
         run: |
           ruff check dashboard/services/upload.py tests/unit/test_upload_workspace.py
 
-      - name: Execute unit tests
+      - name: Execute automated tests
         run: |
           python -m pytest tests/unit/test_upload_workspace.py -v --junitxml=test-results.xml
 

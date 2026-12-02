@@ -30,7 +30,7 @@ def test_valid_records(result):
     assert len(result["clean"]) == 4
 
 
-def test_quarantined_records(result):
+def test_rejected_records(result):
     assert len(result["rejected"]) == 4
 
 
@@ -46,20 +46,17 @@ def test_duplicate_removal(result):
     assert result["clean"]["order_id"].is_unique
 
 
-def test_duplicate_quarantine(result):
-    assert result["rejected"]["rejection_reason"].eq("DUPLICATE_ORDER").sum() == 1
-
-
-def test_missing_customer_quarantine(result):
-    assert result["rejected"]["rejection_reason"].eq("MISSING_CUSTOMER_ID").sum() == 1
-
-
-def test_invalid_product_quarantine(result):
-    assert result["rejected"]["rejection_reason"].eq("INVALID_PRODUCT_ID").sum() == 1
-
-
-def test_negative_amount_quarantine(result):
-    assert result["rejected"]["rejection_reason"].eq("INVALID_TOTAL_AMOUNT").sum() == 1
+@pytest.mark.parametrize(
+    "reason",
+    [
+        "DUPLICATE_ORDER",
+        "MISSING_CUSTOMER_ID",
+        "INVALID_PRODUCT_ID",
+        "INVALID_TOTAL_AMOUNT",
+    ],
+)
+def test_quarantine_reasons(result, reason):
+    assert result["rejected"]["rejection_reason"].eq(reason).sum() == 1
 
 
 def test_customer_referential_integrity(result):
@@ -115,60 +112,27 @@ def test_invalid_product_primary_key(datasets):
         process_dataset(customers, products, orders)
 
 
-def test_invalid_quantity(datasets):
+@pytest.mark.parametrize(
+    ("column", "value", "reason"),
+    [
+        ("quantity", 0, "INVALID_QUANTITY"),
+        ("total_amount", 999, "AMOUNT_MISMATCH"),
+        ("order_status", "unknown", "INVALID_ORDER_STATUS"),
+        ("payment_method", "unknown", "INVALID_PAYMENT_METHOD"),
+        ("order_date", "invalid", "INVALID_ORDER_DATE"),
+    ],
+)
+def test_invalid_order_fields(datasets, column, value, reason):
     customers, products, orders = datasets
 
     orders = orders.loc[orders["order_id"].eq(1002)].copy()
-    orders["quantity"] = 0
+    orders[column] = value
 
     result = process_dataset(customers, products, orders)
 
     assert result["clean"].empty
-    assert result["rejected"].iloc[0]["rejection_reason"] == ("INVALID_QUANTITY")
-
-
-def test_transaction_amount_mismatch(datasets):
-    customers, products, orders = datasets
-
-    orders = orders.loc[orders["order_id"].eq(1002)].copy()
-    orders["total_amount"] = 999
-
-    result = process_dataset(customers, products, orders)
-
-    assert result["rejected"].iloc[0]["rejection_reason"] == ("AMOUNT_MISMATCH")
-
-
-def test_invalid_order_status(datasets):
-    customers, products, orders = datasets
-
-    orders = orders.loc[orders["order_id"].eq(1002)].copy()
-    orders["order_status"] = "unknown"
-
-    result = process_dataset(customers, products, orders)
-
-    assert result["rejected"].iloc[0]["rejection_reason"] == ("INVALID_ORDER_STATUS")
-
-
-def test_invalid_payment_method(datasets):
-    customers, products, orders = datasets
-
-    orders = orders.loc[orders["order_id"].eq(1002)].copy()
-    orders["payment_method"] = "unknown"
-
-    result = process_dataset(customers, products, orders)
-
-    assert result["rejected"].iloc[0]["rejection_reason"] == ("INVALID_PAYMENT_METHOD")
-
-
-def test_invalid_order_date(datasets):
-    customers, products, orders = datasets
-
-    orders = orders.loc[orders["order_id"].eq(1002)].copy()
-    orders["order_date"] = "invalid"
-
-    result = process_dataset(customers, products, orders)
-
-    assert result["rejected"].iloc[0]["rejection_reason"] == ("INVALID_ORDER_DATE")
+    assert len(result["rejected"]) == 1
+    assert result["rejected"].iloc[0]["rejection_reason"] == reason
 
 
 def test_latest_order_version_retained(datasets):
