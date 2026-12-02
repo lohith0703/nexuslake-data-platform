@@ -220,3 +220,30 @@ All business data is synthetic.
 
 The current DAG starts from the existing Silver layer.
 Incremental source orchestration remains pending.
+
+## Phase 18: Live Incremental Orchestration
+
+- Connected incremental extraction and Iceberg MERGE to Airflow.
+- Implemented successful no-change batch handling.
+- Replaced fixed warehouse counts with dynamic reconciliation.
+- Verified three successful manual pipeline runs.
+- Validated live source changes through the complete five-task DAG.
+
+| Metric | Verified result |
+|---|---:|
+| Source orders | 101,600 |
+| Changed records extracted | 150 |
+| New orders inserted | 100 |
+| Existing orders updated | 50 |
+| Final Silver orders | 100,700 |
+| Duplicate order IDs | 0 |
+| Rejected incremental records | 0 |
+| Silver processing time | 10.53 seconds |
+| Extracted record reduction | 99.85% |
+| Latest successful Airflow tasks | 5/5 |
+| Latest pipeline duration | Approximately 61 seconds |
+| Checkpoint advancement | Successful |
+
+Snowflake synchronization uses a transactional full refresh.
+Airflow runs locally with SQLite and SequentialExecutor.
+Iceberg writes are restricted to a single writer.

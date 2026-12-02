@@ -4,9 +4,9 @@ from src.storage.snowflake_client import get_connection
 from src.utils.spark_session import create_spark_session
 
 TABLES = {
-    "customers": ("CUSTOMER_ID", 10000),
-    "products": ("PRODUCT_ID", 1000),
-    "orders": ("ORDER_ID", 100600),
+    "customers": "CUSTOMER_ID",
+    "products": "PRODUCT_ID",
+    "orders": "ORDER_ID",
 }
 
 
@@ -17,14 +17,14 @@ def main():
         with get_connection() as connection, connection.cursor() as cursor:
             cursor.execute("USE SCHEMA NEXUSLAKE.RAW")
 
-            for table, (key, expected) in TABLES.items():
+            for table, key in TABLES.items():
                 source_count = spark.table(f"nexuslake.silver.{table}").count()
 
                 cursor.execute(f"SELECT COUNT(*), COUNT(DISTINCT {key}) FROM {table}")
 
                 total, unique = cursor.fetchone()
 
-                if total != source_count or total != expected:
+                if total != source_count:
                     raise RuntimeError(f"Count mismatch: {table}")
 
                 if total != unique:
