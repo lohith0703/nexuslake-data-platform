@@ -1,0 +1,9 @@
+order_id,customer_id,product_id,quantity,unit_price,total_amount,order_status,payment_method,order_date,updated_at
+1001,1,101,1,1200,1200,completed,credit_card,2026-12-01,2026-12-01 10:00:00
+1002,2,102,2,150,300,completed,paypal,2026-12-01,2026-12-01 11:00:00
+1003,3,103,1,250,250,completed,debit_card,2026-12-02,2026-12-02 09:00:00
+1004,1,102,1,150,150,pending,credit_card,2026-12-02,2026-12-02 10:00:00
+1001,1,101,1,1200,1200,completed,credit_card,2026-12-01,2026-12-01 10:00:00
+1005,,101,1,1200,1200,completed,credit_card,2026-12-02,2026-12-02 11:00:00
+1006,2,999,1,100,100,completed,paypal,2026-12-02,2026-12-02 12:00:00
+1007,3,103,1,250,-250,completed,credit_card,2026-12-02,2026-12-02 13:00:00

@@ -1,0 +1,20 @@
+[
+  {
+    "product_id": 101,
+    "product_name": "Laptop",
+    "category": "Electronics",
+    "price": 1200.00
+  },
+  {
+    "product_id": 102,
+    "product_name": "Headphones",
+    "category": "Electronics",
+    "price": 150.00
+  },
+  {
+    "product_id": 103,
+    "product_name": "Office Chair",
+    "category": "Furniture",
+    "price": 250.00
+  }
+]

@@ -79,10 +79,19 @@ with DAG(
         bash_command=f"{shlex.quote(str(PYTHON))} -m scripts.verify_gold",
     )
 
+    export_quality = BashOperator(
+        task_id="export_quality_report",
+        cwd=str(ROOT),
+        bash_command=(f"{shlex.quote(str(PYTHON))} -m scripts.export_quality_report"),
+        env=SPARK_ENV,
+        append_env=True,
+    )
+
     (
         process_incremental
         >> sync_warehouse
         >> verify_warehouse
         >> build_analytics
         >> verify_analytics
+        >> export_quality
     )
