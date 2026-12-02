@@ -79,3 +79,72 @@ Status: Completed and independently verified
 - Iceberg MERGE INTO.
 - Replay protection.
 - Pipeline recovery.
+
+## Day 1 - Incremental Lakehouse Milestone
+
+### Status
+Completed and independently verified.
+
+### Implemented
+- Transactional incremental source simulator.
+- Timestamp normalization for mixed datetime formats.
+- Composite timestamp and source-row watermark.
+- Persistent S3-compatible checkpoint management.
+- Deterministic incremental batch identification.
+- SHA-256 incremental file verification.
+- Apache Iceberg MERGE INTO upserts.
+- Recovery of an already-applied incremental batch.
+- Completed batch replay protection.
+- Independent source-to-lakehouse reconciliation.
+
+### Verified results
+- Source orders: 101,500.
+- Incremental records: 1,500.
+- New orders: 1,000.
+- Updated existing orders: 500.
+- Final Silver orders: 100,600.
+- Quarantined baseline records: 900.
+- Duplicate Silver order IDs: 0.
+- Invalid foreign key references: 0.
+- Pending source changes: 0.
+- Extraction volume reduction: 98.52%.
+- Observed recovery execution time: 7.74 seconds.
+
+### Current limitations
+- Single-writer local Iceberg catalog.
+- Timestamp-based incremental extraction.
+- No source deletion or late-arriving change handling.
+- Invalid incremental batches fail the quality gate.
+- Recovery execution time is not a full MERGE benchmark.
+- Synthetic data and local infrastructure.
+
+### Next milestone
+- Gold analytical data modeling.
+- Snowflake warehouse integration.
+- dbt transformations and quality tests.
+- Airflow pipeline orchestration.
+
+## Incremental processing
+
+- Added composite watermark extraction and persistent checkpoints.
+- Implemented deterministic batch IDs and Iceberg MERGE upserts.
+- Verified batch recovery, replay protection and source reconciliation.
+
+Results:
+- Source orders: 101,500
+- Incremental records: 1,500
+- Inserted: 1,000
+- Updated: 500
+- Silver orders: 100,600
+- Quarantined: 900
+- Duplicate IDs: 0
+- Invalid foreign keys: 0
+- Pending records: 0
+- Extraction volume reduction: 98.52%
+
+Current limitations:
+- Single-writer execution with a local Hadoop catalog.
+- Timestamp-based change detection without deletion handling.
+- Invalid incremental batches fail validation.
+
+Next: Snowflake, dbt and dimensional modeling.

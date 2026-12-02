@@ -2,9 +2,7 @@ from src.utils.spark_session import create_spark_session
 
 
 def main():
-    spark = create_spark_session(
-        "NexusLake-Iceberg-Test"
-    )
+    spark = create_spark_session("NexusLake-Iceberg-Test")
 
     try:
         print(f"Spark version: {spark.version}")
@@ -41,9 +39,7 @@ def main():
             ORDER BY id
         """).show()
 
-        count = spark.table(
-            "nexuslake.sandbox.integration_test"
-        ).count()
+        count = spark.table("nexuslake.sandbox.integration_test").count()
 
         assert count == 3
 

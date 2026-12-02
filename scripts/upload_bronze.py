@@ -10,25 +10,17 @@ ROOT = Path(__file__).resolve().parents[1]
 BRONZE_DIR = ROOT / "data" / "bronze"
 
 logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s | %(levelname)s | %(message)s"
+    level=logging.INFO, format="%(asctime)s | %(levelname)s | %(message)s"
 )
 
 
 def main():
-    manifests = list(
-        BRONZE_DIR.glob("batch_id=*/manifest.json")
-    )
+    manifests = list(BRONZE_DIR.glob("batch_id=*/manifest.json"))
 
     if not manifests:
-        raise RuntimeError(
-            "No completed Bronze batches found"
-        )
+        raise RuntimeError("No completed Bronze batches found")
 
-    latest = max(
-        manifests,
-        key=lambda path: path.stat().st_mtime
-    )
+    latest = max(manifests, key=lambda path: path.stat().st_mtime)
 
     manifest = json.loads(latest.read_text())
 
@@ -47,13 +39,9 @@ def main():
         df = pd.read_parquet(path)
 
         if len(df) != item["records"]:
-            raise RuntimeError(
-                f"Record count mismatch: {item['dataset']}"
-            )
+            raise RuntimeError(f"Record count mismatch: {item['dataset']}")
 
-        key = "bronze/" + path.relative_to(
-            BRONZE_DIR
-        ).as_posix()
+        key = "bronze/" + path.relative_to(BRONZE_DIR).as_posix()
 
         result = storage.upload_file(path, key)
 
@@ -66,13 +54,9 @@ def main():
     # Publish the manifest only after all data files
     # have been uploaded and verified.
 
-    manifest_key = "bronze/" + latest.relative_to(
-        BRONZE_DIR
-    ).as_posix()
+    manifest_key = "bronze/" + latest.relative_to(BRONZE_DIR).as_posix()
 
-    uploaded.append(
-        storage.upload_file(latest, manifest_key)
-    )
+    uploaded.append(storage.upload_file(latest, manifest_key))
 
     prefix = f"bronze/{latest.parent.name}/"
 
