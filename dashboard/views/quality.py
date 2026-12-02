@@ -5,8 +5,10 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
+from dashboard.services.settings import DEMO_DIR, IS_DEMO
+
 ROOT = Path(__file__).resolve().parents[2]
-REPORTS = ROOT / "data/reports"
+REPORTS = DEMO_DIR if IS_DEMO else ROOT / "data/reports"
 
 
 def render():
