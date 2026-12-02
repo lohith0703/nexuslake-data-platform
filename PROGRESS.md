@@ -200,3 +200,23 @@ execution and are not distributed-scale benchmarks.
 Sales metrics include completed orders only.
 Customer segmentation uses predefined business rules.
 All business data is synthetic.
+
+## Phase 18: Airflow Orchestration
+
+- Implemented a four-task warehouse and analytics DAG.
+- Automated Iceberg-to-Snowflake synchronization.
+- Automated warehouse integrity verification.
+- Automated dbt model execution and 28 data tests.
+- Automated Gold analytics retrieval.
+- Configured task retries, execution timeouts and single-run concurrency.
+- Verified successful manual execution through the Airflow UI.
+
+| Metric | Result |
+|---|---:|
+| Successful tasks | 4/4 |
+| Pipeline duration | Approximately 56 seconds |
+| Failed tasks | 0 |
+| Execution environment | Local Airflow 2.10.5 |
+
+The current DAG starts from the existing Silver layer.
+Incremental source orchestration remains pending.
