@@ -1,0 +1,102 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: Customer dimension
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_products
+    description: Product dimension
+    columns:
+      - name: product_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_date
+    description: Observed transaction dates
+    columns:
+      - name: date_day
+        data_tests:
+          - unique
+          - not_null
+
+  - name: fact_orders
+    description: One record per validated order
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+
+      - name: product_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_id
+
+      - name: order_day
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+
+      - name: order_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['completed', 'pending', 'cancelled', 'returned']
+
+      - name: order_amount
+        data_tests:
+          - not_null
+
+  - name: mart_daily_sales
+    columns:
+      - name: order_day
+        data_tests:
+          - unique
+          - not_null
+
+  - name: mart_product_performance
+    columns:
+      - name: product_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: mart_customer_segments
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique
+          - not_null
+
+      - name: customer_segment
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - No Purchase
+                  - High Value
+                  - Loyal
+                  - Repeat
+                  - One-Time

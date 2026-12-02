@@ -49,3 +49,9 @@ htmlcov/
 
 *.p8
 *.pub
+
+warehouse/dbt/logs/
+warehouse/dbt/target/
+warehouse/dbt/dbt_packages/
+warehouse/dbt/profiles.yml
+warehouse/dbt/.user.yml

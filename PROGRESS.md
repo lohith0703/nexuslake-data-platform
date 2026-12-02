@@ -176,3 +176,27 @@ Next: Snowflake, dbt and dimensional modeling.
 The warehouse loader currently supports full-refresh publication
 for a single workspace. Performance results are from one local-to-cloud
 execution and are not distributed-scale benchmarks.
+
+## Phase 17: dbt Analytics Layer
+
+- Implemented three staging views and eight Gold tables.
+- Designed a dimensional star schema for order analytics.
+- Created sales, product, customer and regional marts.
+- Implemented 28 automated data tests.
+- Verified fact counts and sales reconciliation.
+- Configured local dbt execution with cloud State disabled.
+
+### Verified Results
+
+| Metric | Result |
+|---|---:|
+| Staging views | 3 |
+| Gold tables | 8 |
+| Automated tests passed | 28 |
+| Total successful build results | 39 |
+| Build duration | 6.94 seconds |
+| Build errors | 0 |
+
+Sales metrics include completed orders only.
+Customer segmentation uses predefined business rules.
+All business data is synthetic.
