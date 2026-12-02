@@ -1,0 +1,35 @@
+{
+  "exported_at": "2026-12-02T20:56:03.547518+00:00",
+  "source": "Snowflake GOLD",
+  "dataset_type": "synthetic",
+  "tables": {
+    "fact_orders": {
+      "records": 100700,
+      "size_bytes": 1743373
+    },
+    "dim_customers": {
+      "records": 10000,
+      "size_bytes": 150410
+    },
+    "dim_products": {
+      "records": 1000,
+      "size_bytes": 26015
+    },
+    "mart_daily_sales": {
+      "records": 366,
+      "size_bytes": 22138
+    },
+    "mart_product_performance": {
+      "records": 1000,
+      "size_bytes": 35715
+    },
+    "mart_customer_segments": {
+      "records": 10000,
+      "size_bytes": 168201
+    },
+    "mart_regional_sales": {
+      "records": 236,
+      "size_bytes": 10370
+    }
+  }
+}

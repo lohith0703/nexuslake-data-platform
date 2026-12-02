@@ -3,6 +3,7 @@ import plotly.express as px
 import streamlit as st
 
 from dashboard.services.pipeline import get_runs, get_tasks
+from dashboard.services.settings import IS_DEMO
 
 TASK_ORDER = [
     "process_incremental",
@@ -170,7 +171,10 @@ def render():
         mime="text/csv",
     )
 
-    st.link_button(
-        "Open local Airflow dashboard",
-        "http://localhost:8085",
-    )
+    if not IS_DEMO:
+        st.link_button(
+            "Open local Airflow dashboard",
+            "http://localhost:8085",
+        )
+    else:
+        st.caption("Historical Airflow execution snapshot.")

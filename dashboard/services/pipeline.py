@@ -5,6 +5,8 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
+from dashboard.services.settings import DEMO_DIR, IS_DEMO
+
 DAG_ID = "nexuslake_pipeline"
 
 DB_PATH = Path(
@@ -27,6 +29,10 @@ def read_metadata(sql, params=()):
 
 @st.cache_data(ttl=15, show_spinner=False)
 def get_runs():
+
+    if IS_DEMO:
+        return pd.read_parquet(DEMO_DIR / "pipeline_runs.parquet")
+
     runs = read_metadata(
         """
         SELECT
@@ -55,6 +61,15 @@ def get_runs():
 
 @st.cache_data(ttl=15, show_spinner=False)
 def get_tasks(run_id):
+
+    if IS_DEMO:
+        tasks = pd.read_parquet(DEMO_DIR / "pipeline_tasks.parquet")
+        return (
+            tasks.loc[tasks["run_id"] == run_id]
+            .drop(columns=["run_id"])
+            .reset_index(drop=True)
+        )
+
     return read_metadata(
         """
         SELECT

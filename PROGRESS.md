@@ -261,3 +261,21 @@ Iceberg writes are restricted to a single writer.
 - All 25 unit tests passed in 0.58 seconds.
 - Previously verified 28 dbt data tests.
 - Configured GitHub Actions continuous integration.
+
+## Public Demo and Cloud Deployment Preparation
+
+- Exported seven Snowflake GOLD analytics tables to Parquet.
+- Validated 100,700 orders, 10,000 customers, and 1,000 products.
+- Reconciled completed synthetic sales of $112,871,544.71.
+- Verified zero duplicate order IDs in the analytics snapshot.
+- Implemented DuckDB-based public analytics.
+- Preserved live Snowflake functionality in local mode.
+- Integrated historical data quality and pipeline execution snapshots.
+- Created a dedicated public application entry point.
+- Packaged six direct runtime dependencies.
+- Verified all six dashboard modules in public demo mode.
+- Verified standalone execution in a separate Python environment.
+- Preserved session-based custom dataset processing.
+
+The public application uses synthetic snapshots and does not
+require live warehouse credentials or local infrastructure.

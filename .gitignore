@@ -55,3 +55,7 @@ warehouse/dbt/target/
 warehouse/dbt/dbt_packages/
 warehouse/dbt/profiles.yml
 warehouse/dbt/.user.yml
+.streamlit/secrets.toml
+*.db
+*.sqlite
+*.sqlite3

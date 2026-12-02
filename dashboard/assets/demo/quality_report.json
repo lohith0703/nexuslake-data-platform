@@ -1,0 +1,16 @@
+{
+  "generated_at": "2026-12-02T19:56:39.898195+00:00",
+  "total_orders": 101600,
+  "accepted_orders": 100700,
+  "rejected_orders": 900,
+  "quality_score": 99.11,
+  "duplicate_order_ids": 0,
+  "customers": 10000,
+  "products": 1000,
+  "rejection_reasons": {
+    "DUPLICATE_ORDER": 500,
+    "MISSING_CUSTOMER_ID": 200,
+    "INVALID_TOTAL_AMOUNT": 100,
+    "INVALID_PRODUCT_ID": 100
+  }
+}

@@ -1,17 +1,24 @@
 import pandas as pd
 import streamlit as st
 
-from src.storage.snowflake_client import get_connection
-
 
 @st.cache_data(ttl=300, show_spinner=False)
 def query(sql: str) -> pd.DataFrame:
+    from dashboard.services.settings import IS_DEMO
+
+    if IS_DEMO:
+        from dashboard.services.demo_warehouse import query_demo
+
+        return query_demo(sql)
+
+    from src.storage.snowflake_client import get_connection
+
     with get_connection() as connection, connection.cursor() as cursor:
         cursor.execute(sql)
-        result = cursor.fetch_pandas_all()
+        frame = cursor.fetch_pandas_all()
 
-    result.columns = result.columns.str.lower()
-    return result
+    frame.columns = frame.columns.str.lower()
+    return frame
 
 
 def get_overview():
