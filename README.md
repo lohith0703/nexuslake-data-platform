@@ -13,6 +13,7 @@ installing any software.
 - Customer segmentation and sales analysis
 - Data quality inspection and quarantine exploration
 - Historical Airflow pipeline monitoring
+- Engineering performance and reliability benchmarks
 - Custom CSV and JSON dataset processing
 - Downloadable analytics and validation reports
 
@@ -38,25 +39,45 @@ NexusLake is an end-to-end data engineering platform integrating multi-source in
 
 ## Engineering Results
 
-| Metric | Observed Result |
+### Million-record lakehouse benchmarks
+
+| Metric | Observed result |
 |---|---:|
-| Synthetic source records | 112,600 |
-| Source orders | 101,600 |
-| Validated Silver orders | 100,700 |
-| Quarantined orders | 900 |
-| Order quality pass rate | 99.11% |
-| Order validation rules | 14 |
-| Duplicate Silver order IDs | 0 |
-| Incremental extraction reduction | 99.85% |
+| Baseline synthetic source records | 1,011,500 |
+| Final validated Silver orders | 1,000,600 |
+| Bronze storage reduction | 56.14% |
+| Incremental extraction query acceleration | 120.5x |
+| Incremental extraction volume reduction | 99.85% |
+| Analytical query acceleration | Up to 3.85x |
+| Injected anomalies detected | 900/900 |
+| Baseline order acceptance rate | 99.91% |
+| Duplicate Silver orders | 0 |
+| Invalid foreign key references | 0 |
+| Full refresh and incremental business equivalence | 100% |
+| Failure recovery processing time | 7.76s |
+| Completed batch replay wall time | 0.31s |
+| Python unit tests passed | 44/44 |
+
+### Historical warehouse and orchestration results
+
+| Metric | Observed result |
+|---|---:|
+| Public analytics snapshot orders | 100,700 |
 | dbt models | 11 |
 | dbt data tests passed | 28 |
-| Python unit tests passed | 25 |
-| Combined passed tests | 53 |
-| Python test execution time | 0.58 seconds |
-| Observed successful Airflow runs | 4/4 |
-| Average observed pipeline duration | 57.2 seconds |
+| Successful Airflow runs | 4/4 |
+| Average observed pipeline duration | 57.2s |
 
-All metrics reflect observed development runs using synthetic e-commerce data. Incremental extraction reduction measures records extracted, not runtime or database scan reduction.
+The million-record benchmarks use local Spark, Apache Iceberg,
+SeaweedFS and synthetic data. Warehouse and orchestration
+results are from earlier development runs.
+
+Extraction query acceleration is not equivalent to complete
+pipeline acceleration. The measured Silver runtime reduction
+was 2.58%, with an approximate combined stage reduction of 19.45%.
+
+See [Performance and Reliability Benchmarks](docs/BENCHMARKS.md)
+for measurement methodology, detailed results and limitations.
 
 ## System Architecture
 
@@ -270,7 +291,7 @@ docker compose up -d
 ### Generate and Ingest Data
 
 ~~~bash
-python -m scripts.generate_data
+python -m scripts.generate_data --orders 100000 --output-dir data/raw
 python -m src.ingestion.bronze_ingestion
 python -m scripts.upload_bronze
 ~~~
@@ -297,11 +318,11 @@ These commands describe the main development stages rather than a complete fresh
 ## Automated Testing
 
 ~~~bash
-python -m pytest tests/unit/test_upload_workspace.py -v
+python -m pytest tests/unit -v
 ruff check .
 ~~~
 
-GitHub Actions is configured to execute the upload-engine unit tests and associated static analysis.
+GitHub Actions runs the Python unit test suite and repository-wide Ruff checks.
 
 Cloud warehouse and lakehouse integration checks are executed separately in the configured development environment.
 
@@ -317,6 +338,8 @@ Cloud warehouse and lakehouse integration checks are executed separately in the 
 
 - Spark executes locally rather than on a multi-node cluster.
 - Object storage is locally hosted and S3-compatible.
+- Optional AWS S3 client configuration is implemented but not deployment-tested.
+- AWS Iceberg writes require a cloud-safe catalog and remain disabled.
 - Snowflake is a cloud-hosted warehouse.
 - Iceberg uses a single-writer development configuration.
 - Incremental processing handles tested inserts and updates, not general CDC or source deletes.
@@ -328,12 +351,11 @@ Cloud warehouse and lakehouse integration checks are executed separately in the 
 
 ## Roadmap
 
-- Publicly accessible analytics demo
 - Server-side analytics filtering and pagination
 - Managed orchestration and object storage
 - Broader integration testing
 - Additional incremental processing scenarios
-- Larger-scale performance benchmarking
+- Multi-node Spark performance benchmarking
 
 ## Author
 

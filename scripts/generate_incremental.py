@@ -1,38 +1,43 @@
+import argparse
 import random
 import sqlite3
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DB_PATH = ROOT / "data" / "raw" / "orders.db"
 
-random.seed(42)
+INSERT_COUNT = 1_000
+UPDATE_COUNT = 500
+BATCH_ID = "incremental_001"
 
 
-def main():
+def generate_changes(db_path, expected_orders):
+    db_path = Path(db_path).resolve()
+    rng = random.Random(42)
 
-    connection = sqlite3.connect(DB_PATH)
+    if not db_path.is_file():
+        raise FileNotFoundError(db_path)
+
+    connection = sqlite3.connect(db_path)
 
     try:
-        cursor = connection.cursor()
+        connection.execute("BEGIN IMMEDIATE")
 
-        cursor.execute("""
-            CREATE TABLE IF NOT EXISTS
-            simulation_batches (
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS simulation_batches (
                 batch_id TEXT PRIMARY KEY,
                 created_at TEXT NOT NULL
             )
         """)
 
-        batch_id = "incremental_001"
-
-        existing = cursor.execute(
+        existing = connection.execute(
             """
             SELECT batch_id
             FROM simulation_batches
             WHERE batch_id = ?
-        """,
-            (batch_id,),
+            """,
+            (BATCH_ID,),
         ).fetchone()
 
         if existing:
@@ -40,18 +45,30 @@ def main():
             print("No additional source changes made.")
             return
 
-        timestamp = datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S")
+        before_count, max_order_id, latest_timestamp = connection.execute(
+            """
+            SELECT
+                COUNT(*),
+                MAX(order_id),
+                MAX(datetime(updated_at))
+            FROM orders
+            """
+        ).fetchone()
 
-        before_count = cursor.execute("SELECT COUNT(*) FROM orders").fetchone()[0]
+        if before_count != expected_orders + 500:
+            raise RuntimeError(f"Unexpected source count: {before_count:,}")
 
-        max_order_id = cursor.execute("SELECT MAX(order_id) FROM orders").fetchone()[0]
+        if max_order_id != expected_orders:
+            raise RuntimeError(f"Unexpected maximum order ID: {max_order_id}")
 
-        assert before_count == 100500
-        assert max_order_id == 100000
+        latest = datetime.fromisoformat(latest_timestamp).replace(tzinfo=UTC)
 
-        # Update 500 existing valid orders.
+        timestamp = max(
+            datetime.now(UTC),
+            latest + timedelta(seconds=1),
+        ).strftime("%Y-%m-%d %H:%M:%S")
 
-        cursor.execute(
+        updated = connection.execute(
             """
             UPDATE orders
             SET order_status = CASE
@@ -61,32 +78,27 @@ def main():
             END,
             updated_at = ?
             WHERE source_row_id BETWEEN 5001 AND 5500
-        """,
+            """,
             (timestamp,),
-        )
+        ).rowcount
 
-        updated_count = cursor.rowcount
-
-        assert updated_count == 500
-
-        # Insert 1,000 new valid orders.
+        if updated != UPDATE_COUNT:
+            raise RuntimeError(f"Expected {UPDATE_COUNT} updates, got {updated}")
 
         new_orders = []
 
-        for offset in range(1, 1001):
-            quantity = random.randint(1, 5)
-            unit_price = round(random.uniform(10, 500), 2)
-
-            total_amount = round(quantity * unit_price, 2)
+        for offset in range(1, INSERT_COUNT + 1):
+            quantity = rng.randint(1, 5)
+            unit_price = round(rng.uniform(10, 500), 2)
 
             new_orders.append(
                 (
                     max_order_id + offset,
-                    random.randint(1, 10000),
-                    random.randint(1, 1000),
+                    rng.randint(1, 10_000),
+                    rng.randint(1, 1_000),
                     quantity,
                     unit_price,
-                    total_amount,
+                    round(quantity * unit_price, 2),
                     "completed",
                     "credit_card",
                     timestamp,
@@ -94,7 +106,7 @@ def main():
                 )
             )
 
-        cursor.executemany(
+        connection.executemany(
             """
             INSERT INTO orders (
                 order_id,
@@ -109,31 +121,33 @@ def main():
                 updated_at
             )
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """,
+            """,
             new_orders,
         )
 
-        cursor.execute(
+        connection.execute(
             """
             INSERT INTO simulation_batches
             VALUES (?, ?)
-        """,
-            (batch_id, timestamp),
+            """,
+            (BATCH_ID, timestamp),
         )
 
-        after_count = cursor.execute("SELECT COUNT(*) FROM orders").fetchone()[0]
+        after_count = connection.execute("SELECT COUNT(*) FROM orders").fetchone()[0]
 
-        assert after_count == before_count + 1000
+        if after_count != before_count + INSERT_COUNT:
+            raise RuntimeError("Source reconciliation failed")
 
         connection.commit()
 
         print("\n===== INCREMENTAL SOURCE REPORT =====")
-        print(f"Simulation batch: {batch_id}")
+        print(f"Database: {db_path}")
+        print(f"Simulation batch: {BATCH_ID}")
         print(f"Source rows before: {before_count:,}")
-        print(f"Existing orders updated: {updated_count:,}")
+        print(f"Existing orders updated: {updated:,}")
         print(f"New orders inserted: {len(new_orders):,}")
         print(f"Source rows after: {after_count:,}")
-        print(f"Total changed rows: {updated_count + len(new_orders):,}")
+        print(f"Total changed rows: {updated + len(new_orders):,}")
         print(f"Change timestamp: {timestamp}")
         print("INCREMENTAL SOURCE GENERATION PASSED")
 
@@ -143,6 +157,32 @@ def main():
 
     finally:
         connection.close()
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Simulate incremental order changes")
+
+    parser.add_argument(
+        "--db-path",
+        type=Path,
+        default=DB_PATH,
+    )
+
+    parser.add_argument(
+        "--expected-orders",
+        type=int,
+        default=100_000,
+    )
+
+    args = parser.parse_args()
+
+    if args.expected_orders < 5_500:
+        parser.error("At least 5,500 baseline orders are required")
+
+    generate_changes(
+        args.db_path,
+        args.expected_orders,
+    )
 
 
 if __name__ == "__main__":

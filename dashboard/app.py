@@ -1,6 +1,13 @@
 import streamlit as st
 
-from dashboard.views import customers, monitoring, overview, quality, sales
+from dashboard.views import (
+    benchmarks,
+    customers,
+    monitoring,
+    overview,
+    quality,
+    sales,
+)
 from dashboard.views import workspace as upload_workspace
 
 st.set_page_config(
@@ -32,6 +39,7 @@ with st.sidebar:
                 "Customer Intelligence",
                 "Data Quality",
                 "Pipeline Monitor",
+                "Engineering Benchmarks",
             ],
         )
 
@@ -66,6 +74,5 @@ elif page == "Data Quality":
 elif page == "Pipeline Monitor":
     monitoring.render()
 
-else:
-    st.title(page)
-    st.info("This analytics module will be connected in the next stage.")
+elif page == "Engineering Benchmarks":
+    benchmarks.render()
