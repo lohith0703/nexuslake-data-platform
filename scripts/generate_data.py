@@ -1,22 +1,16 @@
+import argparse
 import csv
 import json
 import random
 import sqlite3
+import time
 from datetime import datetime, timedelta
 from pathlib import Path
 
 from faker import Faker
 
-ROOT = Path(__file__).resolve().parents[1]
-RAW_DIR = ROOT / "data" / "raw"
-
 CUSTOMER_COUNT = 10_000
 PRODUCT_COUNT = 1_000
-ORDER_COUNT = 100_000
-
-fake = Faker("en_US")
-Faker.seed(42)
-random.seed(42)
 
 CATEGORIES = [
     "Electronics",
@@ -30,9 +24,22 @@ CATEGORIES = [
 
 REGIONS = ["Midwest", "Northeast", "South", "West"]
 
+ORDER_STATUSES = [
+    "completed",
+    "completed",
+    "completed",
+    "pending",
+    "cancelled",
+    "returned",
+]
 
-def generate_customers():
-    path = RAW_DIR / "customers.csv"
+PAYMENT_METHODS = ["credit_card", "debit_card", "paypal"]
+
+fake = Faker("en_US")
+
+
+def generate_customers(output_dir):
+    path = output_dir / "customers.csv"
 
     with path.open("w", newline="", encoding="utf-8") as file:
         writer = csv.writer(file)
@@ -70,7 +77,7 @@ def generate_customers():
     print(f"Customers generated: {CUSTOMER_COUNT:,}")
 
 
-def generate_products():
+def generate_products(output_dir):
     products = []
 
     for product_id in range(1, PRODUCT_COUNT + 1):
@@ -87,7 +94,9 @@ def generate_products():
             }
         )
 
-    with (RAW_DIR / "products.json").open("w", encoding="utf-8") as file:
+    path = output_dir / "products.json"
+
+    with path.open("w", encoding="utf-8") as file:
         json.dump(products, file, indent=2)
 
     print(f"Products generated: {PRODUCT_COUNT:,}")
@@ -95,13 +104,11 @@ def generate_products():
     return products
 
 
-def generate_orders(products):
-    connection = sqlite3.connect(RAW_DIR / "orders.db")
+def generate_orders(output_dir, products, order_count, batch_size):
+    connection = sqlite3.connect(output_dir / "orders.db")
 
     try:
         cursor = connection.cursor()
-
-        cursor.execute("DROP TABLE IF EXISTS orders")
 
         cursor.execute("""
             CREATE TABLE orders (
@@ -119,10 +126,27 @@ def generate_orders(products):
             )
         """)
 
+        insert_sql = """
+            INSERT INTO orders (
+                order_id,
+                customer_id,
+                product_id,
+                quantity,
+                unit_price,
+                total_amount,
+                order_status,
+                payment_method,
+                order_date,
+                updated_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """
+
         start_date = datetime(2025, 1, 1)
         rows = []
+        duplicates = []
 
-        for order_id in range(1, ORDER_COUNT + 1):
+        for order_id in range(1, order_count + 1):
             product = random.choice(products)
             quantity = random.randint(1, 5)
             unit_price = product["price"]
@@ -131,45 +155,35 @@ def generate_orders(products):
 
             updated_at = order_date + timedelta(minutes=random.randint(0, 1440))
 
-            rows.append(
-                (
-                    order_id,
-                    random.randint(1, CUSTOMER_COUNT),
-                    product["product_id"],
-                    quantity,
-                    unit_price,
-                    round(quantity * unit_price, 2),
-                    random.choice(
-                        [
-                            "completed",
-                            "completed",
-                            "completed",
-                            "pending",
-                            "cancelled",
-                            "returned",
-                        ]
-                    ),
-                    random.choice(["credit_card", "debit_card", "paypal"]),
-                    order_date.isoformat(),
-                    updated_at.isoformat(),
-                )
+            row = (
+                order_id,
+                random.randint(1, CUSTOMER_COUNT),
+                product["product_id"],
+                quantity,
+                unit_price,
+                round(quantity * unit_price, 2),
+                random.choice(ORDER_STATUSES),
+                random.choice(PAYMENT_METHODS),
+                order_date.isoformat(),
+                updated_at.isoformat(),
             )
 
-        insert_sql = """
-            INSERT INTO orders (
-                order_id, customer_id, product_id,
-                quantity, unit_price, total_amount,
-                order_status, payment_method,
-                order_date, updated_at
-            )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """
+            rows.append(row)
 
-        cursor.executemany(insert_sql, rows)
+            if order_id <= 500:
+                duplicates.append(row)
 
-        # Inject intentional data quality problems.
+            if len(rows) >= batch_size:
+                cursor.executemany(insert_sql, rows)
+                rows.clear()
 
-        cursor.executemany(insert_sql, rows[:500])
+            if order_id % 100_000 == 0:
+                print(f"Orders generated: {order_id:,}/{order_count:,}")
+
+        if rows:
+            cursor.executemany(insert_sql, rows)
+
+        cursor.executemany(insert_sql, duplicates)
 
         cursor.execute("""
             UPDATE orders
@@ -193,32 +207,75 @@ def generate_orders(products):
 
         total = cursor.execute("SELECT COUNT(*) FROM orders").fetchone()[0]
 
-        print(f"Baseline orders generated: {ORDER_COUNT:,}")
+        print(f"Baseline orders generated: {order_count:,}")
         print("Duplicate orders injected: 500")
         print("Missing customer IDs injected: 200")
         print("Negative amounts injected: 100")
         print("Invalid product IDs injected: 100")
         print(f"Total order rows: {total:,}")
 
+        return total
+
     finally:
         connection.close()
 
 
 def main():
-    RAW_DIR.mkdir(parents=True, exist_ok=True)
+    parser = argparse.ArgumentParser(
+        description="Generate synthetic NexusLake datasets"
+    )
 
-    print("=" * 50)
-    print("NEXUSLAKE - SYNTHETIC DATA GENERATOR")
-    print("=" * 50)
+    parser.add_argument("--orders", type=int, default=100_000)
+    parser.add_argument("--batch-size", type=int, default=10_000)
+    parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--seed", type=int, default=42)
 
-    generate_customers()
-    products = generate_products()
-    generate_orders(products)
+    args = parser.parse_args()
 
-    print("=" * 50)
-    print("Data generation completed successfully.")
-    print(f"Output directory: {RAW_DIR}")
-    print("=" * 50)
+    if args.orders < 3100:
+        parser.error("--orders must be at least 3100")
+
+    if args.batch_size < 1:
+        parser.error("--batch-size must be positive")
+
+    output_dir = args.output_dir.resolve()
+
+    source_files = ("customers.csv", "products.json", "orders.db")
+
+    if any((output_dir / name).exists() for name in source_files):
+        parser.error("Output directory already contains source data")
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    Faker.seed(args.seed)
+    random.seed(args.seed)
+
+    start = time.perf_counter()
+
+    generate_customers(output_dir)
+    products = generate_products(output_dir)
+
+    total_orders = generate_orders(
+        output_dir,
+        products,
+        args.orders,
+        args.batch_size,
+    )
+
+    elapsed = time.perf_counter() - start
+
+    total_size = sum((output_dir / name).stat().st_size for name in source_files)
+
+    print("\nDataset summary")
+    print(f"Customers: {CUSTOMER_COUNT:,}")
+    print(f"Products: {PRODUCT_COUNT:,}")
+    print(f"Orders: {total_orders:,}")
+    print(f"Total records: {CUSTOMER_COUNT + PRODUCT_COUNT + total_orders:,}")
+    print(f"Batch size: {args.batch_size:,}")
+    print(f"Random seed: {args.seed}")
+    print(f"Generation time: {elapsed:.2f} seconds")
+    print(f"Dataset size: {total_size / (1024**2):.2f} MiB")
+    print(f"Output directory: {output_dir}")
 
 
 if __name__ == "__main__":

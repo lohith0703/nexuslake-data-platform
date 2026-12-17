@@ -1,0 +1,84 @@
+
+{
+  "benchmark_date": "2026-12-17",
+  "environment": {
+    "platform": "macOS ARM64",
+    "execution": "Local Spark",
+    "spark_version": "3.5.5",
+    "iceberg_version": "1.8.1",
+    "storage": "SeaweedFS",
+    "dataset": "Synthetic e-commerce"
+  },
+  "scalability": [
+    {
+      "dataset": "100K",
+      "source_records": 111500,
+      "raw_storage_mib": 10.30,
+      "bronze_storage_mib": 4.44,
+      "generation_seconds": 0.99,
+      "bronze_seconds": 0.209
+    },
+    {
+      "dataset": "1M",
+      "source_records": 1011500,
+      "raw_storage_mib": 94.54,
+      "bronze_storage_mib": 41.47,
+      "generation_seconds": 3.50,
+      "bronze_seconds": 1.729
+    }
+  ],
+  "incremental": {
+    "source_orders": 1001500,
+    "changed_records": 1500,
+    "inserted_records": 1000,
+    "updated_records": 500,
+    "original_extraction_ms": 115.706,
+    "indexed_extraction_ms": 0.960,
+    "extraction_speedup": 120.50,
+    "extraction_volume_reduction": 99.85,
+    "bronze_ingestion_seconds": 0.089,
+    "recovery_seconds": 7.76,
+    "replay_wall_seconds": 0.31,
+    "full_refresh_silver_seconds": 12.40,
+    "incremental_silver_seconds": 12.08,
+    "business_data_equivalent": true
+  },
+  "queries": [
+    {
+      "month": "2025-06",
+      "original_ms": 188.98,
+      "optimized_ms": 51.83,
+      "speedup": 3.65,
+      "potential_byte_reduction": 91.76
+    },
+    {
+      "month": "2025-12",
+      "original_ms": 206.66,
+      "optimized_ms": 53.74,
+      "speedup": 3.85,
+      "potential_byte_reduction": 91.54
+    }
+  ],
+  "quality": {
+    "baseline_orders": 1000500,
+    "baseline_accepted_orders": 999600,
+    "final_accepted_orders": 1000600,
+    "quarantined_orders": 900,
+    "duplicate_orders": 0,
+    "invalid_customer_references": 0,
+    "invalid_product_references": 0,
+    "quality_rules": 14,
+    "rejection_reasons": {
+      "Duplicate orders": 500,
+      "Missing customer IDs": 200,
+      "Invalid total amounts": 100,
+      "Invalid product IDs": 100
+    }
+  },
+  "testing": {
+    "unit_tests": 44,
+    "passed_unit_tests": 44,
+    "unit_test_duration_seconds": 0.48,
+    "historical_dbt_tests": 28
+  }
+}

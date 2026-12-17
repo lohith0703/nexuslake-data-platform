@@ -1,8 +1,11 @@
+
 name: NexusLake CI
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - "feature/**"
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -28,15 +31,22 @@ jobs:
       - name: Install test dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pandas==2.2.3 numpy==1.26.4 pytest==8.3.5 ruff==0.17.6
+          pip install \
+            pandas==2.2.3 \
+            numpy==1.26.4 \
+            pyarrow==19.0.1 \
+            boto3==1.37.18 \
+            python-dotenv==1.0.1 \
+            pytest==8.3.5 \
+            ruff==0.17.6
 
       - name: Static code analysis
-        run: |
-          ruff check dashboard/services/upload.py tests/unit/test_upload_workspace.py
+        run: ruff check .
 
       - name: Execute automated tests
         run: |
-          python -m pytest tests/unit/test_upload_workspace.py -v --junitxml=test-results.xml
+          python -m pytest tests/unit -v \
+            --junitxml=test-results.xml
 
       - name: Publish test results
         if: always()

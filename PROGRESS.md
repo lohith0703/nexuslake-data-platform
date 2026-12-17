@@ -279,3 +279,42 @@ Iceberg writes are restricted to a single writer.
 
 The public application uses synthetic snapshots and does not
 require live warehouse credentials or local infrastructure.
+
+## December 17, 2026 - Scalability and Reliability Upgrade
+
+### Implemented
+
+- Parameterized synthetic data generation with bounded batch inserts.
+- Chunked SQLite extraction and compressed Parquet ingestion.
+- Metadata-based record reconciliation during Bronze uploads.
+- Composite watermark indexing for incremental extraction.
+- Isolated 100K and 1M benchmark environments.
+- Simulated failure recovery and completed batch replay verification.
+- Full refresh and incremental business data comparison.
+- Partition-aware analytical query optimization.
+- Shared storage configuration with AWS opt-in protection.
+- 19 additional automated regression tests.
+- Engineering benchmark dashboard and documentation.
+
+### Verified results
+
+| Metric | Result |
+|---|---:|
+| Baseline source records | 1,011,500 |
+| Final Silver orders | 1,000,600 |
+| Bronze storage reduction | 56.14% |
+| Extraction query acceleration | 120.5x |
+| Extraction volume reduction | 99.85% |
+| Analytical query acceleration | Up to 3.85x |
+| Injected anomalies detected | 900/900 |
+| Duplicate orders | 0 |
+| Invalid foreign keys | 0 |
+| Python unit tests passed | 44/44 |
+
+The benchmark results were obtained using local infrastructure
+and synthetic datasets.
+
+The 60% pipeline runtime reduction target was not achieved.
+AWS deployment remains unverified.
+
+Detailed results are available in docs/BENCHMARKS.md.

@@ -1,43 +1,55 @@
 import hashlib
 import logging
-import os
 from pathlib import Path
 
 import boto3
 from botocore.config import Config
-from dotenv import load_dotenv
 
-ROOT = Path(__file__).resolve().parents[2]
-
-load_dotenv(ROOT / ".env")
+from src.utils.storage_config import StorageConfig
 
 logger = logging.getLogger("nexuslake.storage")
 
 
 class S3Storage:
     def __init__(self):
-        self.bucket = os.environ["S3_BUCKET"]
+        self.settings = StorageConfig.from_env()
+        self.bucket = self.settings.bucket
 
-        self.client = boto3.client(
-            "s3",
-            endpoint_url=os.environ["S3_ENDPOINT_URL"],
-            aws_access_key_id=os.environ["AWS_ACCESS_KEY_ID"],
-            aws_secret_access_key=os.environ["AWS_SECRET_ACCESS_KEY"],
-            region_name=os.getenv("AWS_DEFAULT_REGION", "us-east-1"),
-            config=Config(
+        options = {
+            "region_name": self.settings.region,
+            "config": Config(
                 signature_version="s3v4",
-                s3={"addressing_style": "path"},
+                s3={
+                    "addressing_style": (
+                        "path" if self.settings.is_local else "virtual"
+                    )
+                },
                 connect_timeout=5,
                 read_timeout=30,
-                retries={"max_attempts": 3, "mode": "standard"},
+                retries={
+                    "max_attempts": 3,
+                    "mode": "standard",
+                },
             ),
-        )
+        }
+
+        if self.settings.is_local:
+            options.update(
+                endpoint_url=self.settings.endpoint,
+                aws_access_key_id=self.settings.access_key,
+                aws_secret_access_key=self.settings.secret_key,
+            )
+
+        self.client = boto3.client("s3", **options)
 
     def ensure_bucket(self):
-        buckets = self.client.list_buckets()["Buckets"]
+        if self.settings.is_local:
+            buckets = self.client.list_buckets()["Buckets"]
 
-        if self.bucket not in [b["Name"] for b in buckets]:
-            self.client.create_bucket(Bucket=self.bucket)
+            if self.bucket not in [b["Name"] for b in buckets]:
+                self.client.create_bucket(Bucket=self.bucket)
+        else:
+            self.client.head_bucket(Bucket=self.bucket)
 
         logger.info("Bucket ready: %s", self.bucket)
 
@@ -62,7 +74,10 @@ class S3Storage:
             ExtraArgs={"Metadata": {"sha256": checksum}},
         )
 
-        response = self.client.get_object(Bucket=self.bucket, Key=object_key)
+        response = self.client.get_object(
+            Bucket=self.bucket,
+            Key=object_key,
+        )
 
         remote_checksum = hashlib.sha256()
 
@@ -91,7 +106,10 @@ class S3Storage:
 
         objects = []
 
-        for page in paginator.paginate(Bucket=self.bucket, Prefix=prefix):
+        for page in paginator.paginate(
+            Bucket=self.bucket,
+            Prefix=prefix,
+        ):
             objects.extend(page.get("Contents", []))
 
         return objects
